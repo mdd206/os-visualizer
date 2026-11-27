@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    svg  { border: 1px solid #ccc; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <label>Số tiến trình: <input type="number" id="soP" value="3"></label>
+  <button id="nutVe">Vẽ</button>
+
+  <svg id="khung" width="600" height="200"></svg>
+
+  <script>
+    const nut   = document.getElementById("nutVe");
+    const khung = document.getElementById("khung");
+
+    nut.addEventListener("click", () => {
+      khung.innerHTML = "";
+      const n = Number(document.getElementById("soP").value);
+
+      for (let i = 0; i < n; i++) {
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", 60 + i * 100);
+        c.setAttribute("cy", 100);
+        c.setAttribute("r", 30);
+        c.setAttribute("fill", "#4a90d9");
+        khung.appendChild(c);
+
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", 60 + i * 100);
+        t.setAttribute("y", 105);
+        t.setAttribute("text-anchor", "middle");
+        t.setAttribute("fill", "white");
+        t.textContent = "P" + (i + 1);
+        khung.appendChild(t);
+      }
+    });
+  </script>
+</body>
+</html>
