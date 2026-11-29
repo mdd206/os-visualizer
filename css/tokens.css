@@ -1,0 +1,271 @@
+/* ===========================================================================
+   tokens.css — design tokens for OS Visualizer
+   ---------------------------------------------------------------------------
+   The single source of truth for every colour, size, font and duration in the
+   project. No hex literal, px value or duration may appear in any other file.
+   Single exception: --breakpoint-rail is duplicated as 900px in main.css,
+   because CSS cannot read var() inside @media.
+
+   Reference: DESIGN.md. Section numbers below match that document.
+   =========================================================================== */
+
+
+/* ---------------------------------------------------------------------------
+   Fonts — DESIGN.md §4.1
+   Self-hosted so the project runs with no network. Place the three .woff2 files
+   in assets/fonts/. Do not add weights or italics.
+   --------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../assets/fonts/IBMPlexSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../assets/fonts/IBMPlexSans-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../assets/fonts/IBMPlexMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+:root {
+
+  /* -------------------------------------------------------------------------
+     1. Surfaces and ink — DESIGN.md §3.2
+
+     The page is a desk; the canvas is a sheet of paper on it. Diagrams live on
+     --surface-sheet, everything else on --surface-desk or --surface-raised.
+     ------------------------------------------------------------------------- */
+
+  --surface-desk:    #EEF0EF;   /* page background */
+  --surface-sheet:   #FFFFFF;   /* SVG canvas, matrix table body, secondary button, Gantt separator */
+  --surface-raised:  #F7F8F7;   /* control rail, log panel, table header */
+  --surface-sunken:  #E4E7E5;   /* disabled control, slider track, button hover/active, idle CPU */
+
+  --ink:             #15181B;   /* primary text, node labels, axis lines */
+  --ink-muted:       #5C6368;   /* secondary text, captions, tick labels */
+  --ink-faint:       #8A9196;   /* disabled controls only; not placeholders (~3:1) */
+  --ink-inverse:     #FFFFFF;   /* text on a filled dark surface */
+
+  --rule:            #D1D6D3;   /* 1px borders, grid lines, table rules */
+  --rule-strong:     #AEB5B1;   /* axis, panel divider, secondary button border, invalid field border */
+
+
+  /* -------------------------------------------------------------------------
+     2. Entities — DESIGN.md §3.3
+
+     Shape identifies an entity; colour only reinforces it.
+     Process = circle. Resource = square, left neutral on purpose.
+     ------------------------------------------------------------------------- */
+
+  --entity-process:  #1F5673;
+  --entity-resource: #4A4F55;
+
+  /* Interaction shades, derived from --entity-process. Buttons only. */
+  --entity-process-hover:  #1C4F6A;   /* -8%  lightness */
+  --entity-process-active: #1B4A63;   /* -14% lightness */
+
+
+  /* -------------------------------------------------------------------------
+     3. States — DESIGN.md §3.4
+
+     Reserved meanings. --state-deadlock is the most expensive colour in the
+     project: it marks a deadlock cycle and nothing else. Form validation,
+     destructive actions and required-field markers must not borrow it.
+
+     Every state also carries a non-colour cue, applied in visual.css:
+       idle      2px stroke, no fill
+       running   solid fill
+       waiting   dashed stroke
+       deadlock  45° hatch fill + U+2298 glyph
+       safe      U+2713 glyph
+     ------------------------------------------------------------------------- */
+
+  --state-idle:      #8A9196;
+  --state-running:   var(--entity-process);
+  --state-waiting:   #B07400;
+  --state-deadlock:  #A4262C;
+  --state-safe:      #246B51;
+
+
+  /* -------------------------------------------------------------------------
+     4. Graph edges — DESIGN.md §3.5
+
+     An edge takes the colour of the condition it implies, so the graph reads
+     without consulting the legend:
+       assignment  settled fact     solid, process blue
+       request     pending claim    dashed, waiting amber
+       cycle       detected cycle   promoted to red and thickened
+     ------------------------------------------------------------------------- */
+
+  --edge-assign:     var(--entity-process);
+  --edge-request:    var(--state-waiting);
+  --edge-cycle:      var(--state-deadlock);
+
+  --edge-dash:       6 4;       /* stroke-dasharray for request edges */
+  --arrowhead-size:  8px;
+
+
+  /* -------------------------------------------------------------------------
+     5. Categorical ramp — DESIGN.md §3.6
+
+     Gantt bars and the queue strip ONLY. Never in the resource allocation
+     graph, never in UI chrome. Assign by process index, wrapping index % 8.
+     Every bar also carries its own P label, so colour is a convenience.
+     ------------------------------------------------------------------------- */
+
+  --seq-1: var(--entity-process);
+  --seq-2: #8A5A2B;
+  --seq-3: #246B51;
+  --seq-4: #6E3B6E;
+  --seq-5: #7A5C16;
+  --seq-6: #2F5E96;
+  --seq-7: #8C3A3A;
+  --seq-8: #3F6B4A;
+
+
+  /* -------------------------------------------------------------------------
+     6. Typography — DESIGN.md §4
+
+     Mono is used only where digits must align in columns: matrix cells, time
+     values, tick labels, the event log. Not for labels or buttons.
+     ------------------------------------------------------------------------- */
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Consolas, monospace;
+
+  --weight-normal: 400;
+  --weight-bold:   600;   /* headings and emphasis; nothing between or beyond */
+
+  /* Base 15px, ratio ~1.28, rounded to whole pixels. */
+  --text-xs:        11px;   /* axis ticks, dense cells, footnotes */
+  --text-sm:        13px;   /* labels, buttons, table body, legend */
+  --text-base:      15px;   /* body copy, explanations, readout strip, rail section headings */
+  --text-lg:        19px;   /* page-level panel titles, topic names on the landing page */
+  --text-xl:        25px;   /* page title */
+  --text-2xl:       33px;   /* landing page only; nothing is larger */
+
+  --leading-xs:     16px;
+  --leading-sm:     20px;
+  --leading-base:   24px;
+  --leading-lg:     26px;
+  --leading-xl:     32px;
+  --leading-2xl:    40px;
+
+  --measure-prose:  62ch;   /* explanatory columns */
+  --measure-max:    75ch;   /* hard ceiling for any run of text */
+
+  --underline-offset: 0.15em;   /* link underlines clear Vietnamese diacritics */
+
+
+  /* -------------------------------------------------------------------------
+     7. Space — DESIGN.md §5.1
+     4px base unit. Every margin, padding, gap and SVG offset is a multiple.
+     ------------------------------------------------------------------------- */
+
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --grid-snap:      4px;    /* SVG coordinates snap to this */
+  --grid-snap-node: 10px;   /* node centres snap to this */
+
+
+  /* -------------------------------------------------------------------------
+     8. Shape, borders, elevation — DESIGN.md §5.2–5.4
+     Structure is expressed with hairlines, never with shadow. The complete
+     radius set is 0 and 2px; the only shadow in the project is the tooltip.
+     ------------------------------------------------------------------------- */
+
+  --radius-0: 0;        /* canvas, matrix cells, Gantt bars */
+  --radius-1: 2px;      /* buttons, inputs, panels, chips */
+
+  --border:        1px solid var(--rule);
+  --border-strong: 1px solid var(--rule-strong);
+
+  --border-width-emphasis: 2px;   /* invalid matrix cell bottom border (§7.2) */
+
+  --shadow-tooltip: 0 2px 6px rgba(21, 24, 27, 0.18);
+
+  --stroke-hairline: 1;   /* grid, ticks */
+  --stroke-normal:   2;   /* node outlines, edges */
+  --stroke-emphasis: 3;   /* cycle edges, current-step outline */
+
+  /* Inset focus (matrix cells, §7.2): outline: var(--focus-ring) with
+     outline-offset: calc(-1 * var(--focus-ring-offset)). */
+  --focus-ring:        2px solid var(--entity-process);
+  --focus-ring-offset: 2px;
+
+
+  /* -------------------------------------------------------------------------
+     9. Layout — DESIGN.md §6
+     ------------------------------------------------------------------------- */
+
+  --header-height:   56px;
+  --rail-width:     320px;
+  --readout-height:  72px;
+  --log-height:     160px;
+  --canvas-min-h:   420px;
+  /* CSS cannot read var() inside @media, so this value is duplicated
+     literally in main.css. The only permitted duplication in the project.
+     Change both together. */
+  --breakpoint-rail: 900px;
+
+  /* Diagram geometry */
+  --node-size:      56px;   /* process diameter and resource square side */
+  --node-gap-min:   80px;   /* minimum gap between node edges on a row */
+  --node-label:     13px;
+
+  /* Component sizes */
+  --control-height:  32px;
+  --cell-height:     32px;
+  --cell-width:      44px;
+  --cell-header-width: 44px;   /* row label column in matrix tables */
+  --gantt-bar:       28px;
+
+
+  /* -------------------------------------------------------------------------
+     10. Motion — DESIGN.md §8
+     One orchestrated moment per page: the step transition. Only properties
+     that encode a change may animate. Never animate layout position.
+     ------------------------------------------------------------------------- */
+
+  --dur-fast: 120ms;   /* state colour / class change */
+  --dur-step: 260ms;   /* edge appearing or clearing, node state change */
+  --ease: cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+
+/* ---------------------------------------------------------------------------
+   Reduced motion — DESIGN.md §8
+   The only place !important is permitted in this project.
+   --------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
