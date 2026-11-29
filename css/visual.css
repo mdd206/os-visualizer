@@ -1,0 +1,20 @@
+/* ===========================================================================
+   visual.css — SVG node/edge styles, Gantt bars, animations
+   ---------------------------------------------------------------------------
+   Owns everything drawn inside the sheet (DESIGN.md §11). Layout and controls
+   belong in main.css. Every value comes from tokens.css.
+   =========================================================================== */
+
+
+/* Empty state — DESIGN.md §7.5
+   Centred in the sheet by x="50%" y="50%" on the <text> element (geometry
+   stays in SVG attributes); anchoring and appearance live here.
+   js/ui/graph.js removes .canvas-empty when it draws the graph. */
+
+.canvas-empty {
+  fill: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  text-anchor: middle;
+  dominant-baseline: central;
+}

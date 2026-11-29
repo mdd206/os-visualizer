@@ -1,0 +1,556 @@
+/* ===========================================================================
+   main.css — layout, typography and controls
+   ---------------------------------------------------------------------------
+   Owns the page frame (DESIGN.md §6), text styles (§4) and controls (§7).
+   SVG and chart styling belong in visual.css, not here.
+   Every value comes from tokens.css. No hex, px or duration literal here,
+   except the 900px breakpoint (duplicates --breakpoint-rail; see tokens.css).
+   =========================================================================== */
+
+
+/* ---------------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--surface-desk);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-normal);
+  line-height: var(--leading-base);
+}
+
+h1,
+h2,
+p,
+ol,
+ul {
+  margin: 0;
+}
+
+a {
+  color: var(--ink);
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+
+/* ---------------------------------------------------------------------------
+   Landing page — DESIGN.md §6.1: title, one sentence, list of topics.
+   Text left-aligned; the column is centred.
+   --------------------------------------------------------------------------- */
+
+.index {
+  max-width: var(--measure-max);
+  margin-inline: auto;
+  padding: var(--space-7) var(--space-6);
+}
+
+.index-title {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-2xl);
+  font-weight: var(--weight-bold);
+}
+
+.index-lede {
+  max-width: var(--measure-prose);
+  margin-top: var(--space-3);
+  color: var(--ink-muted);
+}
+
+.topic-list {
+  margin-top: var(--space-7);
+  padding: 0;
+  list-style: none;
+  border-top: var(--border);
+}
+
+.topic-item {
+  padding: var(--space-4) 0;
+  border-bottom: var(--border);
+}
+
+.topic-link {
+  text-underline-offset: var(--underline-offset);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: var(--weight-bold);
+}
+
+.topic-desc {
+  max-width: var(--measure-prose);
+  margin-top: var(--space-1);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+
+/* ---------------------------------------------------------------------------
+   Topic page frame — DESIGN.md §6.1
+
+   ┌ header ─────────────────────────────┐
+   ├ rail ─┬ sheet ──────────────────────┤
+   │       ├ readout ────────────────────┤
+   │       ├ log ────────────────────────┤
+   └───────┴─────────────────────────────┘
+   --------------------------------------------------------------------------- */
+
+.app {
+  display: grid;
+  grid-template-rows: var(--header-height) minmax(0, 1fr);
+  height: 100vh;
+}
+
+.app-body {
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  min-height: 0;
+}
+
+
+/* Header ------------------------------------------------------------------ */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: 0 var(--space-4);
+  border-bottom: var(--border-strong);
+}
+
+.app-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.app-brand {
+  color: var(--ink-muted);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  text-decoration: none;
+}
+
+.app-brand:hover {
+  text-decoration: underline;
+}
+
+.app-sep {
+  color: var(--ink-muted);
+}
+
+.app-topic {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-bold);
+}
+
+.topic-nav-list {
+  display: flex;
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.topic-nav-link {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-decoration: none;
+}
+
+.topic-nav-link:hover {
+  text-decoration: underline;
+}
+
+.topic-nav-link[aria-current="page"] {
+  color: var(--ink);
+  font-weight: var(--weight-bold);
+}
+
+
+/* Control rail ------------------------------------------------------------
+   Fixed width, scrolls internally, action buttons pinned to the bottom.
+   min-height: 0 lets a grid/flex child shrink below its content height;
+   without it the rail grows instead of scrolling. */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface-raised);
+  border-right: var(--border-strong);
+}
+
+.rail-body {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.rail-section {
+  padding: var(--space-4);
+  border-bottom: var(--border);
+}
+
+.rail-heading {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: var(--weight-bold);
+}
+
+.placeholder {
+  margin-top: var(--space-2);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.rail-actions {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-top: var(--border);
+}
+
+
+/* Workspace: sheet, readout strip, event log ------------------------------ */
+
+.workspace {
+  display: grid;
+  grid-template-rows: minmax(var(--canvas-min-h), 1fr) var(--readout-height) auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.sheet-wrap {
+  display: flex;
+  padding: var(--space-4);
+}
+
+.sheet {
+  flex: 1;
+  background: var(--surface-sheet);
+  border: var(--border);
+  border-radius: var(--radius-0);
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* Readout strip — DESIGN.md §7.5 */
+
+.readout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
+  background: var(--surface-raised);
+  border-top: var(--border);
+  border-bottom: var(--border);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+
+.readout-step {
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+
+/* Event log — DESIGN.md §6.1. <details> gives collapse without JavaScript.
+   Open height = summary row + list = --log-height. */
+
+.log {
+  background: var(--surface-raised);
+}
+
+.log-summary {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.log-list {
+  height: calc(var(--log-height) - var(--leading-sm) - 2 * var(--space-2));
+  overflow-y: auto;
+  padding: 0 var(--space-4) var(--space-2);
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.log-empty {
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+}
+
+
+/* ---------------------------------------------------------------------------
+   Buttons — DESIGN.md §7.1. One shape, three roles.
+   Every button carries a 1px border so all three are the same height;
+   on primary and quiet it is transparent.
+   --------------------------------------------------------------------------- */
+
+.btn {
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-1);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.btn-primary {
+  background: var(--entity-process);
+  border-color: transparent;
+  color: var(--ink-inverse);
+}
+
+.btn-primary:hover {
+  background: var(--entity-process-hover);
+}
+
+.btn-primary:active {
+  background: var(--entity-process-active);
+}
+
+.btn-secondary {
+  background: var(--surface-sheet);
+  border: var(--border-strong);
+  color: var(--ink);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-raised);
+}
+
+.btn-secondary:active {
+  background: var(--surface-sunken);
+}
+
+.btn-quiet {
+  margin-left: auto;
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-muted);
+}
+
+.btn-quiet:hover {
+  background: var(--surface-sunken);
+}
+
+/* pointer-events: none stops :hover / :active rules from firing on a
+   disabled button (a disabled button still matches :hover otherwise). */
+.btn:disabled {
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  background: var(--surface-sunken);
+}
+
+
+/* ---------------------------------------------------------------------------
+   Matrix input table — DESIGN.md §7.2
+   Built by js/ui/matrix.js. JS sets classes only; appearance lives here.
+   --------------------------------------------------------------------------- */
+
+/* Mount points in the rail: same gap below the heading as .placeholder. */
+.rail-mount {
+  margin-top: var(--space-2);
+}
+
+.param-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 var(--space-4) var(--space-2) 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+/* Native <select> does not inherit the page font by default. */
+.param-select {
+  font: inherit;
+}
+
+/* align-items: flex-start, because the flex default (stretch) would widen
+   every table to the rail and ignore --cell-width. */
+.matrix-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.matrix-table {
+  border-collapse: collapse;
+}
+
+/* A vector has no row-label column, so it is indented by one to keep
+   R1..Rm in line with the n x m matrices. The caption above is not indented. */
+.matrix-vector {
+  margin-left: var(--cell-header-width);
+}
+
+/* A block above the table, not a <caption>: see buildTable in matrix.js. */
+.matrix-caption {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-bold);
+}
+
+.matrix-head,
+.matrix-row-head {
+  height: var(--cell-height);
+  padding: 0;
+  background: var(--surface-raised);
+  border: var(--border);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-bold);
+}
+
+.matrix-head {
+  width: var(--cell-width);
+}
+
+.matrix-row-head {
+  width: var(--cell-header-width);
+}
+
+.matrix-cell {
+  width: var(--cell-width);
+  height: var(--cell-height);
+  padding: 0;
+  background: var(--surface-sheet);
+  border: var(--border);
+  border-radius: var(--radius-0);
+}
+
+.matrix-input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding-inline: var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Inset ring, per tokens.css: drawn inside the cell, no colour change. */
+.matrix-input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-offset));
+}
+
+/* Derived values (Available, Need) are text, not inputs: they carry the
+   input's typography themselves, on the raised surface in muted ink. */
+.matrix-derived .matrix-cell {
+  padding-inline: var(--space-1);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* On a cell or on a column header. With border-collapse the wider border
+   wins, so this replaces the 1px rule on that edge. Text stays --ink. */
+.is-invalid {
+  border-bottom: var(--border-width-emphasis) solid var(--rule-strong);
+}
+
+.matrix-errors {
+  margin-top: var(--space-2);
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+
+/* ---------------------------------------------------------------------------
+   Responsive — DESIGN.md §6.2
+   900px duplicates --breakpoint-rail in tokens.css: CSS cannot read var()
+   inside @media. Change both together.
+   Kept last so these rules win over the desktop rules above (same
+   specificity, later rule wins).
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .app {
+    grid-template-rows: auto auto;
+    height: auto;
+  }
+
+  .app-header {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .topic-nav-list {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .app-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    border-right: none;
+    border-bottom: var(--border-strong);
+  }
+
+  .rail-body,
+  .workspace {
+    overflow-y: visible;
+  }
+}

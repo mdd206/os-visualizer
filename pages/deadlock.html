@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phát hiện bế tắc · OS Visualizer</title>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/visual.css">
+</head>
+<body>
+  <div class="app">
+
+    <header class="app-header">
+      <div class="app-title">
+        <a class="app-brand" href="../index.html">OS Visualizer</a>
+        <span class="app-sep" aria-hidden="true">·</span>
+        <h1 class="app-topic">Phát hiện bế tắc (deadlock)</h1>
+      </div>
+      <nav aria-label="Chủ đề">
+        <ul class="topic-nav-list">
+          <li><a class="topic-nav-link" href="deadlock.html" aria-current="page">Bế tắc</a></li>
+          <li><a class="topic-nav-link" href="banker.html">Banker</a></li>
+          <li><a class="topic-nav-link" href="scheduling.html">Điều phối CPU</a></li>
+          <li><a class="topic-nav-link" href="sync.html">Đồng bộ hóa</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="app-body">
+
+      <aside class="rail" aria-label="Bảng điều khiển">
+        <div class="rail-body">
+          <section class="rail-section">
+            <h2 class="rail-heading">Tham số</h2>
+            <div class="rail-mount" id="param-controls"></div>
+          </section>
+          <section class="rail-section">
+            <h2 class="rail-heading">Ma trận</h2>
+            <div class="rail-mount" id="matrix-panel"></div>
+          </section>
+          <section class="rail-section">
+            <h2 class="rail-heading">Ví dụ mẫu</h2>
+            <p class="placeholder">Danh sách kịch bản trong giáo trình.</p>
+          </section>
+        </div>
+        <div class="rail-actions">
+          <button class="btn btn-primary" type="button" disabled>Chạy</button>
+          <button class="btn btn-secondary" type="button" disabled>Bước tiếp</button>
+          <button class="btn btn-quiet" type="button" disabled>Đặt lại</button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <div class="sheet-wrap">
+          <div class="sheet">
+            <svg class="canvas" role="img" aria-labelledby="canvas-title canvas-desc"
+                 xmlns="http://www.w3.org/2000/svg">
+              <title id="canvas-title">Đồ thị cấp phát tài nguyên (RAG)</title>
+              <desc id="canvas-desc">Chưa có dữ liệu.</desc>
+              <text class="canvas-empty" x="50%" y="50%">Chưa có dữ liệu. Chọn một ví dụ mẫu hoặc nhập ma trận để bắt đầu.</text>
+            </svg>
+          </div>
+        </div>
+
+        <p class="readout" aria-live="polite">
+          <span class="readout-step">Bước 0 / 0</span>
+        </p>
+
+        <details class="log" open>
+          <summary class="log-summary">Nhật ký sự kiện</summary>
+          <ol class="log-list">
+            <li class="log-empty">Chưa có sự kiện.</li>
+          </ol>
+        </details>
+      </main>
+
+    </div>
+  </div>
+  <script type="module" src="../js/app.js"></script>
+</body>
+</html>
