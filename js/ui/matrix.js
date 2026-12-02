@@ -1,44 +1,30 @@
-/**
- * matrix.js — matrix input panel (DESIGN.md §7.2).
- *
- * Renders and validates the matrix input tables. Contains no deadlock logic.
- * Shared by the deadlock page (total, allocation, request, available) and,
- * later, the Banker page (max and a derived need) through the `matrices` spec.
- *
- * The JS model is the source of truth; the DOM is a projection of it.
- * Values flow model -> inputs when rendering, and input text -> model exactly
- * once, in the "input" handler. Nothing reads the inputs back to rebuild state.
- *
- * A cell value in the model is one of:
- *   number  an integer the user typed (it may still be out of range, e.g. -5)
- *   null    not yet entered — an empty cell is NOT zero
- *   string  raw text that is not an integer, kept so the cell re-renders as typed
- */
+// Matrix input panel (DESIGN.md §7.2). The JS model is the source of truth;
+// the DOM is a projection of it and is never read back to rebuild state.
+// A model cell is a number, null (not entered — not zero), or a string
+// (non-integer text, kept so the cell re-renders as typed).
 
-const MAX_VALUE = 99; // maxlength="2", because --cell-width is 44px
+const MAX_VALUE = 99; // maxlength="2" fits --cell-width
 
-const KIND_MATRIX = "matrix"; // n x m
-const KIND_VECTOR = "vector"; // 1 x m
+const KIND_MATRIX = "matrix";
+const KIND_VECTOR = "vector";
 
 /**
  * @typedef {Object} MatrixEntry
- * @property {string}  key       model key, e.g. "allocation"
+ * @property {string}  key
  * @property {string}  label     caption, e.g. "Cấp phát (Allocation)"
- * @property {"matrix"|"vector"} kind
+ * @property {"matrix"|"vector"} kind   n x m, or 1 x m
  * @property {boolean} [derived] read-only, computed by `from` on every change
- * @property {(model: Object) => Array} [from]  derived values from the model
+ * @property {(model: Object) => Array} [from]
  */
 
 /**
  * @typedef {Object} MatrixError
- * @property {string} message  Vietnamese, sentence case, states the fix
+ * @property {string} message
  * @property {{key: string, i?: number, j: number}} target
  *           a cell { key, i, j } (vectors use i = 0) or a column { key, j }
  */
 
 /**
- * Creates the matrix input panel inside `root`.
- *
  * @param {HTMLElement} root  mount container; the panel owns its children
  * @param {{n: number, m: number, maxN: number, maxM: number,
  *          matrices: MatrixEntry[]}} spec
@@ -50,9 +36,7 @@ const KIND_VECTOR = "vector"; // 1 x m
  *   showErrors: (errors: MatrixError[]) => void,
  *   clearErrors: () => void,
  *   onChange: (cb: () => void) => void
- * }}
- *   getSystemState returns { n, m, total, available, allocation, request }
- *   when validate() is ok, and null otherwise.
+ * }}  getSystemState returns null unless validate() is ok.
  */
 export function createMatrixPanel(root, spec) {
   const editable = spec.matrices.filter((entry) => !entry.derived);
@@ -67,22 +51,19 @@ export function createMatrixPanel(root, spec) {
 
   const listeners = [];
   let shownErrors = [];
-  let cellEls = {};    // key -> [i][j] <td> of editable cells (vectors: row 0)
-  let derivedEls = {}; // key -> [i][j] <td> of derived cells
+  let cellEls = {};    // key -> [i][j] <td>; vectors use row 0
+  let derivedEls = {}; // key -> [i][j] <td>
   let headEls = {};    // key -> [j] column header <th>
 
   const group = createEl("div", "matrix-group");
   const errorList = createEl("ul", "matrix-errors");
   root.replaceChildren(group, errorList);
 
-  // One delegated listener per event type on root, not one per cell.
   root.addEventListener("input", handleInput);
   // blur does not bubble, so a delegated listener never receives it; focusout bubbles.
   root.addEventListener("focusout", handleFocusOut);
 
   render();
-
-  // ---- model access -------------------------------------------------------
 
   function getValue(entry, i, j) {
     const value = model[entry.key];
@@ -98,8 +79,6 @@ export function createMatrixPanel(root, spec) {
     return entry.kind === KIND_MATRIX ? model.n : 1;
   }
 
-  // ---- rendering ----------------------------------------------------------
-
   function render() {
     cellEls = {};
     derivedEls = {};
@@ -108,9 +87,7 @@ export function createMatrixPanel(root, spec) {
     updateDerived();
   }
 
-  // Caption is a separate element above the table, not a <caption>: browsers
-  // widen a table to fit its <caption>, which would break --cell-width when
-  // m is small. aria-labelledby keeps the table named for screen readers.
+  // Not a <caption>: a table widens to fit its caption, breaking --cell-width (DESIGN.md §7.2).
   function buildTable(entry) {
     const captionId = `matrix-caption-${entry.key}`;
     const caption = createEl("div", "matrix-caption", entry.label);
@@ -167,9 +144,7 @@ export function createMatrixPanel(root, spec) {
   }
 
   function buildInput(entry, i, j) {
-    // type="text", not "number": number inputs add browser-specific spinners,
-    // accept "e" and "+", and report .value === "" for invalid text, so an
-    // empty cell and a garbage cell would look the same.
+    // Not type="number": it accepts "e" and "+", and reports "" for invalid text.
     const input = createEl("input", "matrix-input");
     input.type = "text";
     input.setAttribute("inputmode", "numeric");
@@ -195,8 +170,6 @@ export function createMatrixPanel(root, spec) {
     }
   }
 
-  // ---- events -------------------------------------------------------------
-
   function handleInput(event) {
     const input = event.target;
     if (!input.classList.contains("matrix-input")) return;
@@ -206,8 +179,7 @@ export function createMatrixPanel(root, spec) {
     notify();
   }
 
-  // Per-cell rules run when the cell loses focus. Column sums do not: they
-  // run only in validate().
+  // Only per-cell rules run here; column sums wait for validate().
   function handleFocusOut(event) {
     const input = event.target;
     if (!input.classList.contains("matrix-input")) return;
@@ -230,13 +202,10 @@ export function createMatrixPanel(root, spec) {
     for (const cb of listeners) cb();
   }
 
-  // ---- public API ---------------------------------------------------------
-
   function getModel() {
     const copy = { n: model.n, m: model.m };
     for (const entry of editable) {
-      // Resizing to the same size builds new arrays: a deep copy, so callers
-      // can never mutate the panel's model through what they receive.
+      // Same-size resize builds new arrays: a deep copy callers cannot mutate through.
       copy[entry.key] = resize(entry.kind, model[entry.key], model.n, model.m);
     }
     return copy;
@@ -327,18 +296,12 @@ export function createMatrixPanel(root, spec) {
   };
 }
 
-// ---- helpers (all pure except createEl) -------------------------------------
-
-/** Builds an n x m matrix of zeros with n independent rows. */
 function makeMatrix(n, m) {
-  // Never Array(n).fill(row): fill stores ONE reference n times, so all rows
-  // would be the same array and writing to one row would write to all of
-  // them. Unlike C++ vector<vector<int>>, a JS array is an object held by
-  // reference, not copied by value. Array.from runs the factory once per row.
+  // Not Array(n).fill(row): fill stores one reference, so every row would be the same array.
   return Array.from({ length: n }, () => new Array(m).fill(0));
 }
 
-/** Returns a new n x m (or m) array keeping the old values that still fit. */
+/** Returns a new array of the given size, keeping the old values that still fit. */
 function resize(kind, old, n, m) {
   if (kind === KIND_VECTOR) {
     const next = new Array(m).fill(0); // fine here: 0 is a value, not a reference
@@ -352,11 +315,7 @@ function resize(kind, old, n, m) {
   return next;
 }
 
-/**
- * The single place where input text becomes a model value.
- * parseInt alone is too lenient (parseInt("1a", 10) === 1), so the whole
- * string is checked first.
- */
+// parseInt alone is too lenient (parseInt("1a", 10) === 1), so the whole string is checked first.
 function parseCellText(text) {
   const trimmed = text.trim();
   if (trimmed === "") return null;
@@ -383,14 +342,14 @@ function checkCell(entry, i, j, value) {
   return null;
 }
 
-/** sum(allocation[*][j]) <= total[j] for every j (CLAUDE.md §5). */
+// sum(allocation[*][j]) <= total[j] for every j (CLAUDE.md §5).
 function checkColumnSums(model) {
   if (!model.total || !model.allocation) return [];
   const errors = [];
   for (let j = 0; j < model.m; j++) {
     const total = model.total[j];
     const column = model.allocation.map((row) => row[j]);
-    // Skip columns with a bad cell: checkCell already reports it.
+    // A column with a bad cell is skipped: checkCell already reports it.
     if (!isCount(total) || !column.every(isCount)) continue;
     const sum = column.reduce((acc, value) => acc + value, 0);
     if (sum > total) {
@@ -413,7 +372,7 @@ function isSameCell(target, key, i, j) {
   return target.key === key && target.i === i && target.j === j;
 }
 
-// Display labels are 1-based and exist only here; model indices stay 0-based.
+// 1-based labels for display only; model indices stay 0-based (CLAUDE.md §5).
 function processLabel(i) {
   return `P${i + 1}`;
 }
@@ -422,12 +381,11 @@ function resourceLabel(j) {
   return `R${j + 1}`;
 }
 
-/** "Cấp phát (Allocation)" -> "Cấp phát": the caption without its English term. */
+// "Cấp phát (Allocation)" -> "Cấp phát"
 function shortName(label) {
   return label.replace(/\s*\(.*\)\s*$/, "");
 }
 
-/** Vietnamese cell name for aria-label and error copy, e.g. "Cấp phát P1 R2". */
 function cellName(entry, i, j) {
   const name = shortName(entry.label);
   return entry.kind === KIND_MATRIX

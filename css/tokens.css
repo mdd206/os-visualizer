@@ -233,6 +233,7 @@
   --node-size:      56px;   /* process diameter and resource square side */
   --node-gap-min:   80px;   /* minimum gap between node edges on a row */
   --node-label:     13px;
+  --instance-dot:    8px;   /* diameter of an instance dot inside a resource square */
 
   /* Component sizes */
   --control-height:  32px;

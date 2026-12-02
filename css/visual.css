@@ -9,12 +9,100 @@
 /* Empty state — DESIGN.md §7.5
    Centred in the sheet by x="50%" y="50%" on the <text> element (geometry
    stays in SVG attributes); anchoring and appearance live here.
-   js/ui/graph.js removes .canvas-empty when it draws the graph. */
+   js/ui/graph.js hides .canvas-empty with .is-hidden while a graph is drawn. */
 
 .canvas-empty {
   fill: var(--ink-muted);
   font-family: var(--font-sans);
   font-size: var(--text-base);
   text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.is-hidden {
+  display: none;
+}
+
+
+/* Resource allocation graph — DESIGN.md §3.3, §3.5, §5.4, §6.3
+   No red yet: --state-deadlock and --edge-cycle are not used at this step. */
+
+.process-node {
+  fill: var(--entity-process);
+}
+
+.process-label {
+  fill: var(--ink-inverse);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-bold);
+  font-size: var(--node-label);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.resource-node {
+  fill: var(--surface-sheet);
+  stroke: var(--entity-resource);
+  stroke-width: var(--stroke-normal);
+}
+
+/* y is the top of the label, one --space-2 below the square. */
+.resource-label {
+  fill: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+  text-anchor: middle;
+  dominant-baseline: hanging;
+}
+
+/* "held/total" when there are too many instances for dots. */
+.resource-count {
+  fill: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.instance-held {
+  fill: var(--entity-resource);
+}
+
+.instance-free {
+  fill: var(--surface-sheet);
+  stroke: var(--entity-resource);
+  stroke-width: var(--stroke-hairline);
+}
+
+/* marker-end in CSS keeps JS to classes; url(#id) refers to the page's <defs>. */
+.edge-assign {
+  fill: none;
+  stroke: var(--edge-assign);
+  stroke-width: var(--stroke-normal);
+  marker-end: url(#rag-arrow-assign);
+}
+
+.edge-request {
+  fill: none;
+  stroke: var(--edge-request);
+  stroke-width: var(--stroke-normal);
+  stroke-dasharray: var(--edge-dash);
+  marker-end: url(#rag-arrow-request);
+}
+
+.arrowhead-assign {
+  fill: var(--edge-assign);
+}
+
+.arrowhead-request {
+  fill: var(--edge-request);
+}
+
+/* Legend — DESIGN.md §7.3 */
+.legend-label {
+  fill: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
   dominant-baseline: central;
 }

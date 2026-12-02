@@ -1,25 +1,17 @@
-/**
- * app.js — page wiring for pages/deadlock.html.
- *
- * Mounts the matrix input panel ("Ma trận") and the n / m size controls
- * ("Tham số"). Nothing else yet: no run handler, no graph, no core/ import.
- *
- * <script type="module"> is deferred by default, so the HTML is fully parsed
- * when this runs and getElementById finds the mount points.
- */
+// Page wiring for pages/deadlock.html.
+// <script type="module"> is deferred, so the HTML is parsed before this runs.
 
 import { createMatrixPanel } from "./ui/matrix.js";
+import { renderGraph } from "./ui/graph.js";
+import { hasCycle } from "./core/deadlock.js";
 
 const MAX_N = 5; // DESIGN.md §6.3: every process node on one row at 1024px
 const MAX_M = 5; // rail: --cell-header-width + 5 * --cell-width fits in 288px
 const DEFAULT_N = 5;
 const DEFAULT_M = 3;
 
-/**
- * available[j] = total[j] - sum over i of allocation[i][j]  (CLAUDE.md §5).
- * null while total[j] or any allocation[i][j] in column j is not an integer
- * yet, so that Available cell stays blank. A negative result is shown as is.
- */
+// available[j] = total[j] - sum(allocation[*][j]) (CLAUDE.md §5); null while
+// the column is incomplete, so that cell stays blank. Negative is shown as is.
 function deriveAvailable(model) {
   return model.total.map((total, j) => {
     const column = model.allocation.map((row) => row[j]);
@@ -53,7 +45,54 @@ params.append(
   buildSizeSelect("Số loại tài nguyên (m)", MAX_M, DEFAULT_M, (m) => panel.setModel({ m })),
 );
 
-/** A <label> wrapping its text and a <select> of 1..max. */
+// The only primary button (DESIGN.md §7.1). Enabled here so it is never live without this script.
+const runButton = document.querySelector(".rail-actions .btn-primary");
+const readout = document.querySelector(".readout");
+const svg = document.querySelector(".canvas");
+let shownSys = null; // state behind the graph on screen, redrawn on resize
+
+runButton.disabled = false;
+runButton.addEventListener("click", handleRun);
+renderGraph(svg, null);
+
+// Any edit or size change makes the shown graph and result stale; left up, they mislead.
+panel.onChange(clearResult);
+
+window.addEventListener("resize", () => {
+  if (shownSys) renderGraph(svg, shownSys);
+});
+
+function handleRun() {
+  const { ok, errors } = panel.validate();
+  if (!ok) {
+    panel.showErrors(errors);
+    return;
+  }
+  panel.clearErrors();
+  shownSys = panel.getSystemState();
+  renderGraph(svg, shownSys);
+  showVerdict(hasCycle(shownSys) ? "Đồ thị có chu trình." : "Đồ thị không có chu trình.");
+}
+
+function clearResult() {
+  clearVerdict();
+  shownSys = null;
+  renderGraph(svg, null);
+}
+
+function showVerdict(text) {
+  clearVerdict();
+  const verdict = document.createElement("span");
+  verdict.className = "readout-verdict";
+  verdict.textContent = text;
+  readout.append(verdict);
+}
+
+function clearVerdict() {
+  const old = readout.querySelector(".readout-verdict");
+  if (old) old.remove();
+}
+
 function buildSizeSelect(text, max, initial, onPick) {
   const label = document.createElement("label");
   label.className = "param-row";
