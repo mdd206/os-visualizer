@@ -62,3 +62,6 @@ docs/*.docx
 *.exe
 *.out
 a.out
+# Weekly report sources (only the printed PDF is committed)
+docs/weekly/*.md
+docs/weekly/*.html
