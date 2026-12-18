@@ -1,0 +1,20 @@
+# Giải phóng tài nguyên và đánh thức tiến trình đang chờ.
+# Thứ tự xét: ai chờ trước xét trước, yêu cầu chưa đủ thì bỏ qua xét người sau.
+
+add resource MayIn 3
+add resource Disk 2
+add process p1
+add process p2
+add process p3
+
+p1 request MayIn 3
+
+# p2 chờ trước, p3 chờ sau
+p2 request MayIn 2
+p3 request MayIn 1 Disk 1
+
+# Trả 1 MayIn: chưa đủ cho p2 (cần 2) nên p3 được cấp trước
+p1 release MayIn 1
+
+# Trả thêm 2 MayIn: giờ p2 mới đủ
+p1 release MayIn 2

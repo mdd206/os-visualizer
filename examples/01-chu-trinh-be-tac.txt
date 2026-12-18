@@ -1,0 +1,19 @@
+# Chu trình bế tắc kinh điển: p1 giữ A chờ B, p2 giữ B chờ A.
+# p3 chờ A nhưng không giữ gì nên không bị tính là bế tắc.
+
+add resource A 1
+add resource B 1
+add process p1
+add process p2
+add process p3
+
+# Mỗi tiến trình lấy một tài nguyên
+p1 request A 1
+p2 request B 1
+
+# Rồi xin tài nguyên của nhau: tạo chu trình
+p1 request B 1
+p2 request A 1
+p3 request A 1
+
+detect

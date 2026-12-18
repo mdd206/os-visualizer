@@ -1,0 +1,42 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+code,
+kbd {
+  font-family: var(--font-mono);
+  font-feature-settings: 'calt' 0;
+}
+
+::selection {
+  background: var(--process-tint);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--process-blue);
+  outline-offset: 2px;
+}

@@ -1,0 +1,47 @@
+/* Token thiết kế, lấy đúng từ DESIGN.md. Sửa màu ở đây, đừng viết mã màu ở chỗ khác. */
+
+:root {
+  /* Nền và mực */
+  --paper: #f4f1ea;
+  --sheet: #fbfaf7;
+  --rule: #d9d3c7;
+  --rule-strong: #b9b1a2;
+  --ink: #22252b;
+  --ink-soft: #5b6068;
+
+  /* Trạng thái */
+  --process-blue: #2b5a8c;
+  --process-tint: #e3eaf2;
+  --wait-ochre: #8f5c0e;
+  --wait-tint: #f6ead2;
+  --red-pen: #c2362b;
+  --red-tint: #f8e1de;
+  --safe-green: #2f7a4d;
+
+  /* Console */
+  --console-ground: #1d2530;
+  --console-raised: #252f3c;
+  --console-text: #e6e2d8;
+  --console-muted: #97a0ab;
+  --console-ochre: #e0a84a;
+  --console-red: #f0857a;
+  --console-green: #7fc79a;
+
+  /* Chữ */
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Khoảng cách (lưới 4px) và bo góc */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Chuyển động */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}

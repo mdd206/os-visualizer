@@ -1,0 +1,32 @@
+# Ví dụ trong sách Silberschatz, mục Deadlock Detection.
+# A = 7, B = 2, C = 6 đơn vị.
+# Allocation: P0 (0 1 0), P1 (2 0 0), P2 (3 0 3), P3 (2 1 1), P4 (0 0 2)
+# Request:    P0 (0 0 0), P1 (2 0 2), P2 (0 0 0), P3 (1 0 0), P4 (0 0 2)
+
+add resource A 7
+add resource B 2
+add resource C 6
+add process P0
+add process P1
+add process P2
+add process P3
+add process P4
+
+# Allocation
+P0 request B 1
+P1 request A 2
+P2 request A 3 C 3
+P3 request A 2 B 1 C 1
+P4 request C 2
+
+# Request (lúc này Available = 0 nên các yêu cầu đều phải chờ)
+P1 request A 2 C 2
+P3 request A 1
+P4 request C 2
+
+# Kết quả: không bế tắc
+detect
+
+# Muốn thấy bế tắc: P2 xin thêm 1 C, rồi chạy detect lần nữa
+# P2 request C 1
+# detect

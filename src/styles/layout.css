@@ -1,0 +1,187 @@
+/* Khung màn hình: thanh đầu trang, vùng đồ thị, console. */
+
+.app {
+  display: grid;
+  grid-template-rows: 44px minmax(0, 1fr) 30vh;
+  height: 100dvh;
+  min-height: 480px;
+}
+
+/* Thanh đầu trang */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) 0 var(--space-6);
+  border-bottom: 1px solid var(--rule);
+}
+
+.topbar-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.topbar-subtitle {
+  color: var(--ink-soft);
+}
+
+.topbar-stats {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vùng chính: đồ thị bên trái, panel ma trận bên phải */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  min-height: 0;
+}
+
+.stage.is-panel-hidden {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stage.is-panel-hidden .panel {
+  display: none;
+}
+
+/* Màn hình hẹp: panel hẹp lại; cần chỗ cho đồ thị thì bấm nút ẩn bảng */
+@media (max-width: 1023px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}
+
+.canvas {
+  position: relative;
+  min-width: 0;
+}
+
+.graph {
+  position: absolute;
+  inset: 0;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: var(--space-1);
+  text-align: center;
+  pointer-events: none;
+}
+
+.empty[hidden] {
+  display: none;
+}
+
+.empty-title {
+  font-weight: 600;
+}
+
+.empty-hint {
+  color: var(--ink-soft);
+}
+
+.empty-hint code {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+/* Chú giải */
+.legend {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.legend-title {
+  margin-bottom: var(--space-2);
+  margin-left: var(--space-1);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.legend-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.glyph-process {
+  fill: var(--process-tint);
+  stroke: var(--process-blue);
+  stroke-width: 1.75;
+}
+
+.glyph-resource {
+  fill: var(--sheet);
+  stroke: var(--ink);
+  stroke-width: 1.75;
+}
+
+.glyph-dot {
+  fill: var(--ink);
+}
+
+.glyph-assign,
+.glyph-request {
+  stroke-width: 1.75;
+}
+
+.glyph-assign {
+  stroke: var(--ink);
+}
+
+.glyph-assign-head {
+  fill: var(--ink);
+}
+
+.glyph-request {
+  stroke: var(--wait-ochre);
+  stroke-dasharray: 4 3;
+}
+
+.glyph-request-head {
+  fill: var(--wait-ochre);
+}
+
+.glyph-deadlock {
+  fill: var(--red-tint);
+  stroke: var(--red-pen);
+  stroke-width: 1.5;
+}
+
+.glyph-deadlock-ring {
+  fill: none;
+  stroke: var(--red-pen);
+  stroke-width: 1;
+}
+
+.legend code {
+  font-size: 11px;
+  color: var(--ink);
+}

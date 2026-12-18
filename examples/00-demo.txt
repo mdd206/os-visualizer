@@ -1,0 +1,48 @@
+# Kịch bản demo 6 phần. Khi trình bày: dán từng phần (từ dòng === tới trước dòng === kế tiếp).
+# Thả cả file vào console thì chạy hết một lượt và chỉ thấy kết quả phần 6.
+
+# === Phần 1: Tạo hệ thống và cấp phát ===
+add resource MayIn 2
+add resource Disk 3
+add resource Scanner 1
+add process p1
+add process p2
+add process p3
+p1 request MayIn 1 Disk 1
+p2 request Disk 2
+p3 request Scanner 1
+
+# === Phần 2: Hết tài nguyên thì phải chờ ===
+p1 request Disk 1
+# Tiến trình đang chờ thì bị chặn, không gửi thêm yêu cầu được
+p1 request MayIn 1
+# Đang có tiến trình chờ, nhưng chưa chắc đã bế tắc
+detect
+
+# === Phần 3: Giải phóng tài nguyên, tiến trình đang chờ được đánh thức ===
+p2 release Disk 1
+
+# === Phần 4: Tạo bế tắc ===
+# p1, p2 cùng chờ máy quét (p3 giữ); p3 chờ ổ đĩa (p1, p2 giữ hết)
+p1 request Scanner 1
+p2 request Scanner 1
+p3 request Disk 1
+detect
+
+# === Phần 5: Khắc phục bằng cách hủy p3 ===
+kill p3
+detect
+
+# === Phần 6: Có chu trình nhưng không bế tắc ===
+reset
+add resource R 2
+add resource S 1
+add process p1
+add process p2
+add process p3
+p1 request R 1
+p3 request R 1
+p2 request S 1
+p1 request S 1
+p2 request R 1
+detect

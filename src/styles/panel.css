@@ -1,0 +1,148 @@
+/* Panel ma trận và nút trên thanh đầu trang. */
+
+.button {
+  height: 30px;
+  padding: 0 var(--space-3);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--paper);
+  }
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--sheet);
+  border-left: 1px solid var(--rule);
+}
+
+.panel-title {
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+
+.panel-empty {
+  color: var(--ink-soft);
+}
+
+.matrix + .matrix {
+  margin-top: var(--space-4);
+}
+
+.matrix-title {
+  margin-bottom: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.matrix-hint {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+/* Nhiều tài nguyên thì cuộn ngang trong bảng, không làm vỡ panel */
+.matrix-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.matrix table {
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-feature-settings: 'tnum' 1, 'calt' 0;
+}
+
+.matrix th,
+.matrix td {
+  height: 26px;
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.matrix thead th {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  border-bottom-color: var(--rule-strong);
+}
+
+.matrix tbody th {
+  padding-left: 0;
+  text-align: left;
+  font-weight: 600;
+}
+
+/* Số 0 nhạt đi để số khác 0 nổi lên. Chỉ nhạt màu chữ (không dùng opacity, kẻo nền hàng cũng nhạt theo). */
+.matrix td.is-zero {
+  color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+/* Màu chữ đặt ở cấp hàng để số 0 (is-zero) nhạt đi theo đúng màu của hàng. */
+.matrix tr.is-total {
+  color: var(--ink-soft);
+}
+
+.matrix tr.is-deadlocked {
+  color: var(--red-pen);
+}
+
+.matrix tr.is-deadlocked > * {
+  background: var(--red-tint);
+}
+
+/* Ô vừa đổi giá trị: nền vàng giấy rồi mờ dần */
+.matrix td.is-changed {
+  animation: cell-changed 1.6s ease-out;
+}
+
+@keyframes cell-changed {
+  0%,
+  45% {
+    background: var(--wait-tint);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wait-ochre) 35%, transparent);
+  }
+}
+
+.matrix-empty {
+  text-align: left !important;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matrix td.is-changed {
+    animation-duration: 0.6s;
+  }
+}

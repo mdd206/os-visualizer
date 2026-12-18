@@ -1,0 +1,28 @@
+# Nhận biết và khắc phục bế tắc bằng cách hủy tiến trình.
+# Hệ thống: 2 máy in, 3 ổ đĩa, 1 máy quét.
+
+add resource MayIn 2
+add resource Disk 3
+add resource Scanner 1
+add process p1
+add process p2
+add process p3
+
+# Cấp phát ban đầu
+p1 request MayIn 1 Disk 1
+p2 request Disk 2
+p3 request Scanner 1
+
+# Tạo chu trình: p1, p2 chờ máy quét (p3 giữ), p3 chờ ổ đĩa (p1, p2 giữ)
+p1 request Scanner 1
+p2 request Scanner 1
+p3 request Disk 1
+
+# Nhận biết: p1, p2, p3 bế tắc
+detect
+
+# Khắc phục: hủy p3 để thu hồi máy quét.
+# p1 chờ trước nên được cấp máy quét, p2 vẫn chờ nhưng không còn bế tắc.
+kill p3
+
+detect
